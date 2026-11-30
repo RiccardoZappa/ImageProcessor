@@ -10,7 +10,7 @@ find_package(Eigen3 CONFIG REQUIRED)
 find_package(fmt CONFIG REQUIRED)
 
 # Add your source files (.cpp or .cu)
-add_executable(Slam src/main.cpp src/mat_gpu.cu)
+add_executable(Slam src/main.cpp src/eigen_tutorial.cpp src/mat_gpu.cu)
 
 # Link librariess
 target_link_libraries(Slam PRIVATE Eigen3::Eigen fmt::fmt)

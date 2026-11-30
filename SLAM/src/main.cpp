@@ -1,5 +1,8 @@
 #include <iostream>
 #include "mat_gpu.h"
+#include "inheritance.h"
+#include "template.h"
+#include "eigen_tutorial.h"
 
 int main(){
 
@@ -12,13 +15,20 @@ int main(){
 	std::cout << "Launching vector addition kernel..." << std::endl;
 
 	launchVectorAddKernel(host_a, host_b, host_result, size);
-
 	std::cout << 
 		"Vector addition result: " << std::endl;
 
 	for (int i = 0; i < size; i++) {
 		std::cout << host_a[i] << " + " << host_b[i] << " = " << host_result[i] << "\n";
 	}
+	auto node = AddNode();
+	runNode(node);
+
+	auto nodeTemplate = AddNodeTemplate();
+	runNode(nodeTemplate);
+
+	eigenTutorial();
+
 
 	return 0;
 }
