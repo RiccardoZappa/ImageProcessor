@@ -1,34 +1,118 @@
+#include <cstdint>
+#include <cassert> 
 #include <iostream>
-#include "mat_gpu.h"
-#include "inheritance.h"
-#include "template.h"
-#include "eigen_tutorial.h"
+#include <array>
+#include <algorithm>
+#include <vector> 
+#include <memory> 
+#include <queue>
+#include <stack> 
 
-int main(){
+struct Order {
+    int64_t id;
+    int64_t price;
+    Order(int64_t i, int64_t p) : id(i), price(p) {}
+};
 
-	const int size = 10;
+struct TreeNode
+{
+    int val;
+    std::unique_ptr<TreeNode> leftChild, rightChild;
+    explicit TreeNode(int v) : val(v) {}
+};
 
-	const int host_a[size]{1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
-	const int host_b[size]{10, 9, 8, 7, 6, 5, 4, 3, 2, 1};
-	int host_result[size];
+void depthFirstSearch(const TreeNode* root)
+{
+    if (!root.get()) return;
 
-	std::cout << "Launching vector addition kernel..." << std::endl;
+    //here i place operation that will do the node first and then the child
+    depthFirstSearch(root->leftChild);
 
-	launchVectorAddKernel(host_a, host_b, host_result, size);
-	std::cout << 
-		"Vector addition result: " << std::endl;
+    // here we will go until the last left child, do operation and then go back to the root
+    depthFirstSearch(root->rightChild);
 
-	for (int i = 0; i < size; i++) {
-		std::cout << host_a[i] << " + " << host_b[i] << " = " << host_result[i] << "\n";
-	}
-	auto node = AddNode();
-	runNode(node);
-
-	auto nodeTemplate = AddNodeTemplate();
-	runNode(nodeTemplate);
-
-	eigenTutorial();
+    //here we will go most left , then up to a level then right and so on
+}
 
 
-	return 0;
+int main() {
+
+    auto node = std::make_unique<TreeNode>(1);
+    node->leftChild = std::make_unique<TreeNode>(2);
+    node->rightChild = std::make_unique<TreeNode>(3);
+
+
+    return 0;
+}
+
+
+std::vector<int> breadthFirstSearch(const TreeNode* root)
+{
+    std::vector<int> output;
+    if (!root) return output;
+
+    std::queue<const TreeNode*> q;
+    q.push(root);
+    while (!q.empty())
+    {
+        auto curr = q.front();
+        q.pop();
+        output.push_back( curr->val);
+        if (!curr->leftChild) q.push(curr->leftChild.get());
+        if(!curr->rightChild) q.push(curr->rightChild.get());
+    }
+    return output;
+}
+
+
+using Graph = std::vector<std::vector<int>>;
+
+
+void bfs (const Graph& graph, int src)
+{
+    std::vector<int> dist (graph.size(), -1);
+    std::queue<int> q;
+
+    q.push(src);
+    dist[src] = 0;
+
+    while(!q.empty())
+    {
+        auto curr = q.front();
+        q.pop();
+        for (int node : graph[curr])
+        {
+            if (dist[node] != -1) continue;
+            dist[node] = dist[curr] + 1;
+            q.push(node);
+        }
+    }
+}
+
+
+
+
+std::vector<int> dfs (const Graph& graph, int src)
+{
+    std::vector<bool> seen(graph.size(), false);
+    std::vector<int> order;
+    std::stack<int> s;
+    s.push(src);
+
+    while(!s.empty())
+    {
+        int curr = s.top();
+        s.pop();
+        if (seen[curr]) continue;
+        seen[curr] = true;
+        order.push_back(curr);
+        for (int node : graph[curr])
+        {
+            if (!seen[node])
+            {
+                s.push(node);
+            }
+        }
+    }
+    return order;
 }
